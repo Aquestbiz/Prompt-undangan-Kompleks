@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Web Invitation Prompt Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for Elegant Look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Fancy Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Soft background glow */
+        .glow-bg {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(244,63,94,0.08) 0%, rgba(255,255,255,0) 70%);
+            z-index: -1;
+        }
+        /* Custom slide-down transition classes */
+        .conditional-field {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in-out;
+            opacity: 0;
+        }
+        .conditional-field.show {
+            max-height: 500px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen relative overflow-x-hidden">
+    
+    <!-- Background glows for modern aesthetic -->
+    <div class="glow-bg top-0 left-0"></div>
+    <div class="glow-bg bottom-0 right-0" style="background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, rgba(255,255,255,0) 70%);"></div>
+
+    <!-- Navigation Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-rose-500 to-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg md:text-xl text-slate-900 leading-tight">PromptCraft</h1>
+                    <p class="text-[10px] text-slate-500 tracking-wider uppercase font-semibold">Web Invitation Builder</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="prefillDemo()" class="text-xs md:text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-2 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Isi Demo Data</span>
+                </button>
+                <button onclick="resetForm()" class="text-xs md:text-sm font-medium text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-rotate-left"></i>
+                    <span class="hidden sm:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section Title -->
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-semibold tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full uppercase">Form Generator Interaktif</span>
+            <h2 class="text-3xl md:text-4xl font-serif font-bold text-slate-900 mt-2">Undangan Web Prompt Creator</h2>
+            <p class="text-slate-500 mt-2 text-sm md:text-base">Isi detail acara Anda di bawah ini, dan sistem akan langsung meracik instruksi prompt AI developer profesional secara otomatis.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Interactive Form -->
+            <form id="promptForm" onsubmit="event.preventDefault();" class="lg:col-span-7 space-y-6">
+                
+                <!-- Card 1: Detail Utama Acara -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-rose-100 text-rose-600 font-bold text-sm">1</span>
+                        <h3 class="text-lg font-bold text-slate-900">Detail Utama Acara</h3>
+                    </div>
+                    
+                    <div class="space-y-5">
+                        <!-- Form Group: Nama Lengkap / Nama Acara -->
+                        <div class="form-group flex flex-col gap-1.5">
+                            <label for="eventName" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-tag text-slate-400 text-xs"></i>
+                                Nama Lengkap / Nama Acara <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="eventName" name="eventName" placeholder="Contoh: Pernikahan Rian & Sasa / Konser Jazz Syahdu" required
+                                class="px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm" />
+                        </div>
+
+                        <!-- Grid Tanggal & Waktu -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Form Group: Tanggal Acara -->
+                            <div class="form-group flex flex-col gap-1.5">
+                                <label for="eventDate" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                    <i class="fa-regular fa-calendar text-slate-400 text-xs"></i>
+                                    Tanggal Acara <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="date" id="eventDate" name="eventDate" required
+                                    class="px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm" />
+                            </div>
+
+                            <!-- Form Group: Waktu Acara -->
+                            <div class="form-group flex flex-col gap-1.5">
+                                <label for="eventTime" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                    <i class="fa-regular fa-clock text-slate-400 text-xs"></i>
+                                    Waktu Acara <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" id="eventTime" name="eventTime" placeholder="Contoh: 09:00 - Selesai (WIB)" required
+                                    class="px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Form Group: Lokasi Acara -->
+                        <div class="form-group flex flex-col gap-1.5">
+                            <label for="eventLocation" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-location-dot text-slate-400 text-xs"></i>
+                                Lokasi Acara <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="eventLocation" name="eventLocation" rows="3" placeholder="Contoh: Gedung Serbaguna Indah, Jalan Merdeka No. 45, Bandung" required
+                                class="px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm resize-none"></textarea>
+                        </div>
+
+                        <!-- Form Group: Jenis Acara -->
+                        <div class="form-group flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+                                <i class="fa-solid fa-champagne-glasses text-slate-400 text-xs"></i>
+                                Pilih Acara yang Ingin Anda Rayakan <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="border border-slate-200 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition-all text-sm">
+                                    <input type="radio" name="eventType" value="Birthday" checked onchange="handleEventTypeChange()" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                    <span>Birthday (Default)</span>
+                                </label>
+                                <label class="border border-slate-200 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition-all text-sm">
+                                    <input type="radio" name="eventType" value="Alumni Sekolah" onchange="handleEventTypeChange()" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                    <span>Alumni Sekolah</span>
+                                </label>
+                                <label class="border border-slate-200 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition-all text-sm">
+                                    <input type="radio" name="eventType" value="Acara Kantor" onchange="handleEventTypeChange()" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                    <span>Acara Kantor</span>
+                                </label>
+                                <label class="border border-slate-200 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition-all text-sm">
+                                    <input type="radio" name="eventType" value="Event Musik" onchange="handleEventTypeChange()" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                    <span>Event Musik</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Form Group: Ulang tahun Ke (Hanya tampil saat memilih Birthday) -->
+                        <div id="birthdayAgeGroup" class="form-group conditional-field flex flex-col gap-1.5">
+                            <label for="birthdayAge" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-cake-candles text-indigo-500 text-xs"></i>
+                                Ulang tahun Ke : <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" id="birthdayAge" name="birthdayAge" min="1" max="150" placeholder="Contoh: 17, 21, 30"
+                                class="px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Visual & Gaya Desain -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 font-bold text-sm">2</span>
+                        <h3 class="text-lg font-bold text-slate-900">Tema Visual & Warna</h3>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Form Group: Tema Warna -->
+                        <div class="form-group flex flex-col gap-1.5">
+                            <label for="colorTheme" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-palette text-slate-400 text-xs"></i>
+                                Pilih Tema Warna Website
+                            </label>
+                            <div class="relative">
+                                <select id="colorTheme" name="colorTheme" 
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm bg-none appearance-none cursor-pointer">
+                                    <option value="Dusty Rose" selected>🌹 Dusty Rose (Soft romantic red & cream)</option>
+                                    <option value="Black Green">🌲 Black Green (Dark elegant forest)</option>
+                                    <option value="Blue Green">🌊 Blue Green (Ocean depth style)</option>
+                                    <option value="Sage Green">🌿 Sage Green (Calm modern organic vibe)</option>
+                                    <option value="Champagne / Gold">✨ Champagne / Gold (Luxurious & premium)</option>
+                                    <option value="Ivory / Off White">🤍 Ivory / Off White (Clean pure minimalist)</option>
+                                    <option value="Blush Pink">🌸 Blush Pink (Very feminine romantic style)</option>
+                                    <option value="Lavender / Lilac">🪻 Lavender / Lilac (Gentle lavender fields)</option>
+                                    <option value="Emerald Green">💎 Emerald Green (High-class velvet emerald)</option>
+                                    <option value="Navy Blue">⚓ Navy Blue (Dignified formal deep blue)</option>
+                                    <option value="Terracotta / Burnt Orange">🍂 Terracotta / Burnt Orange (Earth tone rustics)</option>
+                                    <option value="Maroon / Wine Red">🍷 Maroon / Wine Red (Deep dramatic passion)</option>
+                                    <option value="Peach / Coral">🍑 Peach / Coral (Cheerful sweet warm colors)</option>
+                                    <option value="Black & White">☯️ Black & White (Classic absolute timeless style)</option>
+                                    <option value="Dusty Blue">❄️ Dusty Blue (Elegant cold classic blue)</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
+                                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Group: Gaya Visual -->
+                        <div class="form-group flex flex-col gap-1.5">
+                            <label for="visualStyle" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-bezier-curve text-slate-400 text-xs"></i>
+                                Gaya Visual Website yang Diinginkan
+                            </label>
+                            <div class="relative">
+                                <select id="visualStyle" name="visualStyle"
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm appearance-none cursor-pointer">
+                                    <option value="Minimalis elegan" selected>✨ Minimalis elegan (Clean, spacious, high-end serif)</option>
+                                    <option value="Rustic">🪵 Rustic (Warm wood tones, textured overlays, classic)</option>
+                                    <option value="Modern pastel">🧁 Modern pastel (Flat illustrations, smooth shapes, soft tones)</option>
+                                    <option value="Motion 3D / Interaktif">🎮 Motion 3D / Interaktif (Advanced interactive animations, 3D feels)</option>
+                                    <option value="Floral / Botanical">🍃 Floral / Botanical (Leaves illustrations, watercolor blooms, natural)</option>
+                                    <option value="Modern glam">💎 Modern glam (Bright gold strokes, deep contrast backgrounds, luxury)</option>
+                                    <option value="Classic / Traditional">🏛️ Classic / Traditional (Symmetrical balance, ornamental frame borders)</option>
+                                    <option value="Bohemian">🌻 Bohemian (Pampa grass details, abstract geometric shapes, warm sand)</option>
+                                    <option value="Cute & Fun">🧸 Cute & Fun (Playful animations, adorable icons, rounded cards)</option>
+                                    <option value="Kultural / Adat">👑 Kultural / Adat (Traditional pattern background textures, cultural icons)</option>
+                                    <option value="Dark mode / Moody">🌙 Dark mode / Moody (Dark aesthetics, neon highlights, deeply elegant)</option>
+                                    <option value="Monokrom hitam putih">🔳 Monokrom hitam putih (High fashion brutalist layout)</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
+                                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Elemen Tambahan & Fitur Interaktif -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 font-bold text-sm">3</span>
+                        <h3 class="text-lg font-bold text-slate-900">Elemen & Fitur Tambahan</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-6">Pilih elemen-elemen yang ingin ditampilkan di website undangan Anda.</p>
+
+                    <div class="space-y-4">
+                        
+                        <!-- Checkbox: Nama Tamu -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="featGuestName" name="featGuestName" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" checked>
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-user text-indigo-500"></i> Nama Tamu (Dynamic URL Query)
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Memungkinkan undangan menampilkan nama spesifik tamu via parameter URL (contoh: ?to=Nama+Tamu).</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Checkbox: Countdown Timer -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="featCountdown" name="featCountdown" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" checked>
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-clock text-indigo-500"></i> Countdown Timer
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Hitung mundur otomatis presisi berdasarkan tanggal dan waktu acara.</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Checkbox & Conditional Input: Hero Image Link -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer mb-2">
+                                <input type="checkbox" id="featHeroImage" name="featHeroImage" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" onchange="toggleConditionalField('heroImageField', this.checked)" checked>
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-image text-indigo-500"></i> Hero Image (Link URL Gambar)
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Gambar utama penyambut di bagian paling atas halaman undangan.</p>
+                                </div>
+                            </label>
+                            
+                            <!-- Conditional Sub-field -->
+                            <div id="heroImageField" class="conditional-field show pl-7 mt-3">
+                                <div class="flex flex-col gap-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                    <label for="heroImageUrl" class="text-xs font-bold text-slate-600">Link Hero Image / Placeholder URL</label>
+                                    <input type="url" id="heroImageUrl" placeholder="https://images.unsplash.com/photo-example..." 
+                                        class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-xs bg-white" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox & Conditional Input: Kado Digital -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer mb-2">
+                                <input type="checkbox" id="featDigitalGift" name="featDigitalGift" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" onchange="toggleConditionalField('digitalGiftField', this.checked)">
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-credit-card text-indigo-500"></i> Kado Digital (E-Wallet / Transfer Bank)
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Memungkinkan tamu mengirimkan hadiah via bank transfer atau QR code digital.</p>
+                                </div>
+                            </label>
+                            
+                            <!-- Conditional Sub-fields -->
+                            <div id="digitalGiftField" class="conditional-field pl-7">
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mt-3 space-y-3">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div class="flex flex-col gap-1">
+                                            <label for="giftBankName" class="text-xs font-bold text-slate-600">Nama Bank / E-Wallet</label>
+                                            <input type="text" id="giftBankName" placeholder="Contoh: Bank BCA / Mandiri / GoPay" 
+                                                class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-xs bg-white" />
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <label for="giftAccountNo" class="text-xs font-bold text-slate-600">Nomor Rekening</label>
+                                            <input type="text" id="giftAccountNo" placeholder="Contoh: 81273917xx" 
+                                                class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-xs bg-white" />
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-1">
+                                        <label for="giftOwner" class="text-xs font-bold text-slate-600">Nama Lengkap Pemilik Rekening</label>
+                                        <input type="text" id="giftOwner" placeholder="Contoh: Adrian Suryanegara" 
+                                            class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-xs bg-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox & Conditional Input: Backsound -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer mb-2">
+                                <input type="checkbox" id="featBacksound" name="featBacksound" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" onchange="toggleConditionalField('backsoundField', this.checked)">
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-music text-indigo-500"></i> Backsound Musik Latar
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Memutar lagu latar romantis atau tenang secara otomatis saat undangan dibuka.</p>
+                                </div>
+                            </label>
+                            
+                            <!-- Conditional Sub-field -->
+                            <div id="backsoundField" class="conditional-field pl-7">
+                                <div class="flex flex-col gap-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mt-3">
+                                    <label for="backsoundUrl" class="text-xs font-bold text-slate-600">Link File Musik (MP3 / Direct audio link)</label>
+                                    <input type="url" id="backsoundUrl" placeholder="https://example.com/romantic-backsound.mp3" 
+                                        class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-xs bg-white" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox: Ucapan Tamu (Guest Book) -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="featWishes" name="featWishes" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" checked>
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-comment-dots text-indigo-500"></i> Ucapan Tamu (Guest Book)
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Area pesan interaktif bagi para tamu untuk mengirimkan doa terbaik mereka.</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Checkbox: RSVP -->
+                        <div class="form-group border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="featRSVP" name="featRSVP" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" checked>
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-envelope-open text-indigo-500"></i> Formulir RSVP (Konfirmasi Kehadiran)
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Formulir bagi tamu untuk menyatakan jumlah rombongan yang akan hadir.</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Checkbox: Live Chat (Hidden for Birthday) -->
+                        <div id="featLiveChatGroup" class="form-group conditional-field border border-slate-100 rounded-xl p-4 hover:bg-slate-50 transition-all">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="featLiveChat" name="featLiveChat" class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-regular fa-comments text-indigo-500"></i> Live Chat
+                                    </span>
+                                    <p class="text-xs text-slate-500 mt-0.5">Sediakan ruang chat interaktif secara real-time antar sesama tamu (tidak tampil di acara Birthday).</p>
+                                </div>
+                            </label>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+
+            <!-- Right Side: Sticky Dynamic Prompt Output -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+                <div class="bg-slate-900 text-slate-100 p-6 md:p-8 rounded-2xl shadow-xl border border-slate-800 flex flex-col h-[calc(100vh-140px)] min-h-[500px]">
+                    
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-xs font-bold tracking-widest text-slate-400 uppercase">PROMPT HASIL KREASI</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400 px-2 py-1 bg-slate-800 rounded-md font-mono">Single-File Code Only</span>
+                    </div>
+
+                    <!-- Output Prompt Textarea Preview -->
+                    <div class="flex-grow overflow-y-auto pr-1 mb-6">
+                        <pre id="outputPrompt" class="text-[12px] md:text-sm font-mono whitespace-pre-wrap leading-relaxed text-slate-300 select-all p-3 bg-slate-950/50 rounded-xl border border-slate-800/80">
+Mengisi form untuk meracik prompt...
+                        </pre>
+                    </div>
+
+                    <!-- Buttons Actions and Success Alert Inside -->
+                    <div class="space-y-3">
+                        <button id="btnCopy" onclick="copyPromptToClipboard()" 
+                            class="w-full bg-gradient-to-r from-rose-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-500/10 hover:shadow-indigo-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 text-sm">
+                            <i id="copyIcon" class="fa-regular fa-copy"></i>
+                            <span id="copyText">Salin Prompt Siap Pakai</span>
+                        </button>
+                        
+                        <!-- Custom styled banner inside, no annoying alert used -->
+                        <div id="toastSuccess" class="hidden transform scale-95 transition-all duration-300 bg-emerald-500/15 border border-emerald-500/20 text-emerald-300 text-xs px-4 py-3 rounded-xl flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-base text-emerald-400"></i>
+                            <div>
+                                <strong class="font-semibold block text-emerald-200">Prompt berhasil disalin!</strong>
+                                Tempelkan di kolom obrolan AI Anda sekarang juga.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-16 text-center text-xs text-slate-400">
+        <p>© 2026 Interactive Web Invitation Prompt Generator. All rights reserved.</p>
+        <p class="mt-1">Designed elegantly for professional code assistants.</p>
+    </footer>
+
+    <script>
+        
+        // References to visual structures
+        const form = document.getElementById('promptForm');
+        const outputPrompt = document.getElementById('outputPrompt');
+        
+        // Initial Demo Mock Data
+        const demoData = {
+            eventName: "Sweet 17th Kiara's Birthday Bash",
+            eventDate: "2026-10-18",
+            eventTime: "Pukul 18:00 - 21:00 WIB",
+            eventLocation: "Sky Lounge Cafe, Jl. Dago No. 102, Bandung",
+            eventType: "Birthday",
+            birthdayAge: "17",
+            colorTheme: "Blush Pink",
+            visualStyle: "Cute & Fun",
+            featGuestName: true,
+            featCountdown: true,
+            featHeroImage: true,
+            heroImageUrl: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&q=80&w=1200",
+            featDigitalGift: true,
+            giftBankName: "Bank BCA",
+            giftAccountNo: "9876543210",
+            giftOwner: "Kiara Putri",
+            featBacksound: true,
+            backsoundUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+            featWishes: true,
+            featRSVP: true,
+            featLiveChat: false
+        };
+
+        // Populate with demo data
+        function prefillDemo() {
+            document.getElementById('eventName').value = demoData.eventName;
+            document.getElementById('eventDate').value = demoData.eventDate;
+            document.getElementById('eventTime').value = demoData.eventTime;
+            document.getElementById('eventLocation').value = demoData.eventLocation;
+            
+            // Set Radio EventType
+            const radios = document.getElementsByName('eventType');
+            radios.forEach(radio => {
+                if (radio.value === demoData.eventType) {
+                    radio.checked = true;
+                }
+            });
+
+            // Update layout constraints
+            handleEventTypeChange();
+
+            document.getElementById('birthdayAge').value = demoData.birthdayAge;
+            document.getElementById('colorTheme').value = demoData.colorTheme;
+            document.getElementById('visualStyle').value = demoData.visualStyle;
+
+            // Set Checkboxes and values
+            document.getElementById('featGuestName').checked = demoData.featGuestName;
+            document.getElementById('featCountdown').checked = demoData.featCountdown;
+            
+            document.getElementById('featHeroImage').checked = demoData.featHeroImage;
+            document.getElementById('heroImageUrl').value = demoData.heroImageUrl;
+            toggleConditionalField('heroImageField', demoData.featHeroImage);
+
+            document.getElementById('featDigitalGift').checked = demoData.featDigitalGift;
+            document.getElementById('giftBankName').value = demoData.giftBankName;
+            document.getElementById('giftAccountNo').value = demoData.giftAccountNo;
+            document.getElementById('giftOwner').value = demoData.giftOwner;
+            toggleConditionalField('digitalGiftField', demoData.featDigitalGift);
+
+            document.getElementById('featBacksound').checked = demoData.featBacksound;
+            document.getElementById('backsoundUrl').value = demoData.backsoundUrl;
+            toggleConditionalField('backsoundField', demoData.featBacksound);
+
+            document.getElementById('featWishes').checked = demoData.featWishes;
+            document.getElementById('featRSVP').checked = demoData.featRSVP;
+            document.getElementById('featLiveChat').checked = demoData.featLiveChat;
+
+            // Instantly update the compiled prompt
+            buildPrompt();
+        }
+
+        // Smooth visual toggle of fields with CSS helper classes
+        function toggleConditionalField(fieldId, isVisible) {
+            const field = document.getElementById(fieldId);
+            if (isVisible) {
+                field.classList.add('show');
+            } else {
+                field.classList.remove('show');
+            }
+        }
+
+        // Handle Event Type specific conditional styling & rules
+        function handleEventTypeChange() {
+            const eventRadios = document.getElementsByName('eventType');
+            let selectedType = "Birthday";
+            for(let radio of eventRadios) {
+                if(radio.checked) {
+                    selectedType = radio.value;
+                    break;
+                }
+            }
+
+            // Birthday gets Birthday Age conditional input, hides Live Chat option
+            if (selectedType === "Birthday") {
+                toggleConditionalField('birthdayAgeGroup', true);
+                toggleConditionalField('featLiveChatGroup', false);
+                document.getElementById('featLiveChat').checked = false; // Reset livechat checkbox if hidden
+            } else {
+                toggleConditionalField('birthdayAgeGroup', false);
+                toggleConditionalField('featLiveChatGroup', true);
+            }
+            buildPrompt();
+        }
+
+        // Reset the form values to default blank/empty state
+        function resetForm() {
+            form.reset();
+            // Close conditional subfields manually
+            toggleConditionalField('heroImageField', true);
+            toggleConditionalField('digitalGiftField', false);
+            toggleConditionalField('backsoundField', false);
+            
+            // Re-apply event constraints
+            handleEventTypeChange();
+            
+            // Default image placeholder setup
+            document.getElementById('heroImageUrl').value = "";
+            buildPrompt();
+        }
+
+        
+        // Form compilation function into beautiful ready-to-use Prompt text
+        function buildPrompt() {
+            const name = document.getElementById('eventName').value || "[Nama Acara Belum Diisi]";
+            const rawDate = document.getElementById('eventDate').value;
+            let formattedDate = "[Tanggal Belum Diisi]";
+            
+            if (rawDate) {
+                const dateObj = new Date(rawDate);
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                formattedDate = dateObj.toLocaleDateString('id-ID', options);
+            }
+
+            const time = document.getElementById('eventTime').value || "[Waktu Belum Diisi]";
+            const location = document.getElementById('eventLocation').value || "[Lokasi Belum Diisi]";
+            
+            // Get checked Radio
+            let eventType = "Birthday";
+            const eventRadios = document.getElementsByName('eventType');
+            for(let radio of eventRadios) {
+                if(radio.checked) {
+                    eventType = radio.value;
+                    break;
+                }
+            }
+
+            const birthdayAge = document.getElementById('birthdayAge').value;
+            const theme = document.getElementById('colorTheme').value;
+            const style = document.getElementById('visualStyle').value;
+
+            // Checkboxes state
+            const showGuestName = document.getElementById('featGuestName').checked;
+            const showCountdown = document.getElementById('featCountdown').checked;
+            
+            // Hero Image logic
+            const showHeroImage = document.getElementById('featHeroImage').checked;
+            const heroUrl = document.getElementById('heroImageUrl').value || "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=1200";
+
+            // Digital Gift Logic
+            const showGift = document.getElementById('featDigitalGift').checked;
+            const giftBank = document.getElementById('giftBankName').value || "Bank Central Asia (BCA)";
+            const giftNo = document.getElementById('giftAccountNo').value || "123456789";
+            const giftOwner = document.getElementById('giftOwner').value || "Pemilik Rekening";
+
+            // Backsound logic
+            const showBacksound = document.getElementById('featBacksound').checked;
+            const backsoundUrl = document.getElementById('backsoundUrl').value || "https://example.com/soundtrack.mp3";
+
+            const showWishes = document.getElementById('featWishes').checked;
+            const showRSVP = document.getElementById('featRSVP').checked;
+            const showLiveChat = document.getElementById('featLiveChat').checked;
+
+            // Building the prompt block beautifully
+            let promptText = `Saya ingin kamu bertindak sebagai seorang frontend developer profesional yang membuat website undangan. Website ini harus memiliki desain yang modern, elegan, dan responsif (mobile-first). Gunakan efek animasi halus saat scroll, parallax ringan, serta transisi yang lembut. Website mencakup beberapa bagian utama seperti:\n\n`;
+            
+            promptText += `[INFORMASI UTAMA ACARA]\n`;
+            promptText += `- Nama Acara / Nama Lengkap: ${name}\n`;
+            promptText += `- Jenis Acara: ${eventType}\n`;
+            if (eventType === "Birthday") {
+                promptText += `- Ulang tahun Ke : ${birthdayAge || "[Umur Belum Diisi]"}\n`;
+            }
+            promptText += `- Tanggal Acara: ${formattedDate}\n`;
+            promptText += `- Waktu Acara: ${time}\n`;
+            promptText += `- Lokasi Acara: ${location}\n\n`;
+
+            promptText += `[DESAIN & VISUALISASI]\n`;
+            promptText += `- Gaya Visual Website: ${style}\n`;
+            promptText += `- Tema Warna Utama: ${theme}\n\n`;
+
+            promptText += `[DOKUMEN DAN ELEMEN YANG WAJIB ADA]\n`;
+            
+            if (showGuestName) {
+                promptText += `- Nama Penerima Tamu Aktif: Tambahkan fitur deteksi URL parameter "?to=Nama+Tamu" agar halaman memunculkan nama penerima undangan dengan visual kotak modal penyambut atau sampul depan elegan sebelum dibuka.\n`;
+            }
+            if (showCountdown) {
+                promptText += `- Countdown Timer: Tampilkan komponen penghitungan mundur hari, jam, menit, dan detik yang adaptif menuju tanggal ${formattedDate}.\n`;
+            }
+            if (showHeroImage) {
+                promptText += `- Hero Image: Sertakan visual header gambar utama menyambut tamu. Gunakan link gambar default berikut: "${heroUrl}" (Berikan penanganan error visual jika gambar gagal ter-load).\n`;
+            }
+            if (showGift) {
+                promptText += `- Kado Digital / Amplop Online: Tampilkan modul rincian bank agar tamu dapat menyalin no rekening. Informasi rekening: ${giftBank} - No. Rek: ${giftNo} a/n ${giftOwner}. Buat tombol copy nomor rekening yang bekerja dengan baik.\n`;
+            }
+            if (showBacksound) {
+                promptText += `- Backsound Lagu Latar: Masukkan tag audio pemutar otomatis dengan kontrol tombol "Play/Pause" mengambang (floating button). Link instrumen audio: "${backsoundUrl}".\n`;
+            }
+            if (showWishes) {
+                promptText += `- Ucapan Tamu (Guest Book): Integrasikan ruang pengisian nama, ucapan doa, serta status kehadiran beserta visualisasi daftar komentar/doa mengalir yang cantik.\n`;
+            }
+            if (showRSVP) {
+                promptText += `- Formulir RSVP Kehadiran: Sediakan form input sederhana bagi tamu untuk mengonfirmasi kehadiran serta jumlah orang yang akan turut hadir.\n`;
+            }
+            if (eventType !== "Birthday" && showLiveChat) {
+                promptText += `- Live Chat: Sediakan modul ruang obrolan langsung (live chat room) interaktif secara real-time antar sesama tamu.\n`;
+            }
+
+            promptText += `\n[PANDUAN PEMBUATAN KODE]\n`;
+            promptText += `- Satukan semua file (HTML, Tailwind CSS, JS) dalam SATU FILE .html tunggal (Single-File Mandate).\n`;
+            promptText += `- Gunakan pustaka CDN Tailwind CSS untuk perancangan visualnya.\n`;
+            promptText += `- Pastikan transisi antarbagian terasa mulus (gunakan transisi CSS murni atau library animasi ringan seperti AOS jika dirasa mendukung).\n`;
+            promptText += `- Gunakan Font-Awesome CDN untuk penyediaan semua elemen ikon interaktif.\n`;
+            promptText += `- Desain UI wajib memiliki kesan yang sangat estetik, ramah seluler (mobile-friendly), memiliki kontras warna tulisan yang baik, serta fungsional tanpa bug js. Jangan gunakan tag popup alert() bawaan browser untuk interaksi apa pun.`;
+
+            outputPrompt.innerText = promptText;
+        }
+
+        // Initialize event listeners for instant generation as typing/choosing
+        const formInputs = form.querySelectorAll('input, select, textarea');
+        formInputs.forEach(input => {
+            input.addEventListener('input', buildPrompt);
+            input.addEventListener('change', buildPrompt);
+        });
+
+        // Add specific listener to the birthday age input as well
+        document.getElementById('birthdayAge').addEventListener('input', buildPrompt);
+        
+        // Copy functionality utilizing document.execCommand for robust execution in iframes
+        function copyPromptToClipboard() {
+            // Select output element
+            const range = document.createRange();
+            range.selectNode(document.getElementById('outputPrompt'));
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+
+            try {
+                // Execute copy
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showSuccessBanner();
+                } else {
+                    console.error('Failed to copy');
+                }
+            } catch (err) {
+                console.error('Execution error: ', err);
+            }
+            
+            // Clear selections
+            window.getSelection().removeAllRanges();
+        }
+
+        // Beautiful feedback toast show & self-hide
+        function showSuccessBanner() {
+            const banner = document.getElementById('toastSuccess');
+            const btnCopy = document.getElementById('btnCopy');
+            const copyIcon = document.getElementById('copyIcon');
+            const copyText = document.getElementById('copyText');
+
+            // Button feedback state
+            btnCopy.classList.replace('from-rose-500', 'from-emerald-500');
+            btnCopy.classList.replace('to-indigo-600', 'to-emerald-600');
+            copyIcon.className = "fa-solid fa-check";
+            copyText.innerText = "Prompt Tersalin!";
+
+            // Banner state
+            banner.classList.remove('hidden');
+            setTimeout(() => {
+                banner.classList.remove('scale-95', 'opacity-0');
+                banner.classList.add('scale-100', 'opacity-100');
+            }, 50);
+
+            // Revert original states after 3.5 seconds
+            setTimeout(() => {
+                // Fade-out banner
+                banner.classList.add('scale-95', 'opacity-0');
+                banner.classList.remove('scale-100', 'opacity-100');
+                setTimeout(() => {
+                    banner.classList.add('hidden');
+                }, 300);
+
+                // Reset Button
+                btnCopy.classList.replace('from-emerald-500', 'from-rose-500');
+                btnCopy.classList.replace('to-emerald-600', 'to-indigo-600');
+                copyIcon.className = "fa-regular fa-copy";
+                copyText.innerText = "Salin Prompt Siap Pakai";
+            }, 3500);
+        }
+
+        // Generate prompt initially on load
+        window.onload = function () {
+            // Prefill with ready-to-use demo values instantly so the user has immediate layout
+            prefillDemo();
+        }
+    </script>
+</body>
+</html>
